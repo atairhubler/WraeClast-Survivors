@@ -411,7 +411,7 @@ kbd{background:#2a2316;border:1px solid #5a4a22;border-radius:4px;padding:1px 6p
     <h1 class="title">Wraeclast<span>Survivors</span></h1>
     <div class="sub">Sobreviva à noite na costa amaldiçoada</div>
   </div>
-  <p>Escolha entre <b class="gold">6 classes</b> e sobreviva na <b>Costa de Wraeclast</b>. As magias disparam sozinhas. Você só se move, desvia e escolhe as cartas ao subir de nível. A cada 5 minutos chega um chefe.</p>
+  <p>Escolha entre <b class="gold">6 classes</b> e sobreviva na <b>Costa de Wraeclast</b>. As magias disparam sozinhas. Você só se move, desvia e escolhe as cartas ao subir de nível. Na campanha, um chefe chega a cada 2 minutos.</p>
   <div id="help"><kbd>WASD</kbd> / setas mover &nbsp; <kbd>Q</kbd> Life Flask &nbsp; <kbd>R</kbd> Vaal Storm Call &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> cartas &nbsp; <kbd>P</kbd>/<kbd>Esc</kbd> pausa &nbsp; <kbd>I</kbd> inventário &nbsp; <kbd>T</kbd> árvore de passivas &nbsp; <kbd>Tab</kbd> (segurar) mapa &nbsp; <kbd>M</kbd> som &nbsp; <kbd>G</kbd> efeitos de tela &nbsp; roda do mouse = zoom<br>Controle: analógico move · A confirma · B volta · X frasco · Y Vaal · RB inventário · LB mapa · Start pausa · Select árvore. No celular: joystick na tela.</div>
   <div class="mbtns"><button class="btn" id="start">Jogar</button><button class="btn alt" id="treeBtn">Árvore de Passivas</button><button class="btn alt" id="ranksBtn">Recordes</button><button class="btn alt" id="achBtn">Conquistas</button><button class="btn alt" id="cfgBtn2">Configurações</button><button class="btn alt tonly" id="fullBtn">Tela cheia</button><button class="btn alt" id="installBtn" style="display:none">Instalar app</button></div>
   <div id="iosHint" style="display:none;font-size:12px;color:#d8c08a;text-align:center;max-width:92vw;line-height:1.5">Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</div>
@@ -3710,14 +3710,15 @@ function update(dt){
     if(!G.atlasBoss&&G.t>=180){G.atlasBoss=true;G.bossN=MP.boss+1;const e=spawnEnemy('drowned',true);G.bossEnt=e;
       $('boss').style.display='block';$('boss').firstChild.textContent=BOSSES[MP.boss];sfx('boss');AU.boss=true;startBossIntro(e,BOSSES[MP.boss],MP.boss);return}
   }
-  const bossDue=MP?0:Math.floor(G.t/300);
-  if(bossDue>G.bossN){
-    G.bossN=bossDue;
+  const BOSS_EVERY=RUN.mode==='campaign'?120:300;   // campanha: chefe a cada 2 min; desafio diário: 5 min
+  const bossDue=MP?0:Math.floor(G.t/BOSS_EVERY);
+  if(bossDue>G.bossN&&!G.bossEnt){   // um chefe por vez, sempre na ordem dos atos
+    G.bossN++;
     const e=spawnEnemy('drowned',true);
     G.bossEnt=e;
-    const nm=BOSSES[(bossDue-1)%BOSSES.length];
+    const nm=BOSSES[(G.bossN-1)%BOSSES.length];
     $('boss').style.display='block';$('boss').firstChild.textContent=nm+(G.cycle?` · Ciclo ${G.cycle+1}`:'');
-    sfx('boss');AU.boss=true;startBossIntro(e,nm,(bossDue-1)%BOSSES.length);
+    sfx('boss');AU.boss=true;startBossIntro(e,nm,(G.bossN-1)%BOSSES.length);
     return;
   }
 
@@ -3885,7 +3886,7 @@ function renderNewRun(){
     d.onclick=()=>{if(NR.mode==='daily')return;NR.cls=k;renderNewRun()};cl.appendChild(d)}
   for(const b of $('modeTabs').children)b.classList.toggle('on',b.dataset.m===NR.mode);
   const mi=$('modeInfo'),go=$('nrGo');go.disabled=false;go.style.opacity=1;
-  if(NR.mode==='campaign')mi.innerHTML='Os 5 atos, um chefe a cada 5 minutos. Depois de Kitava, os atos recomeçam em <b>ciclos infinitos</b>, cada vez mais difíceis. Eventos aparecem no caminho: santuários, Brechas e caravanas.';
+  if(NR.mode==='campaign')mi.innerHTML='Os 5 atos, um chefe a cada 2 minutos. Depois de Kitava, os atos recomeçam em <b>ciclos infinitos</b>, cada vez mais difíceis. Eventos aparecem no caminho: santuários, Brechas e caravanas.';
   else if(NR.mode==='atlas'){renderAtlas(mi);const m=MAPS.find(q=>q.id===NR.map);if(!mapOpen(m)&&!META.atlas[m.id]){go.disabled=true;go.style.opacity=.4}}
   else{NR.mods=daily.mods;mi.innerHTML=`Desafio de <b>${daily.label}</b>: classe e modificadores iguais para todo mundo hoje.<br>Classe: <b style="color:#ffd36a">${CLASSES[daily.cls].name}</b><br>`+
     daily.mods.map(k=>'• '+MAPMODS.find(m=>m.k===k).name).join('<br>')+`<br>Multiplicador de pontos: <b style="color:#ffd36a">x${(1+daily.mods.reduce((s,k)=>s+MAPMODS.find(m=>m.k===k).b,0)).toFixed(2)}</b>`}
