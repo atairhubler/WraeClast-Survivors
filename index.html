@@ -412,7 +412,7 @@ kbd{background:#2a2316;border:1px solid #5a4a22;border-radius:4px;padding:1px 6p
     <div class="sub">Sobreviva à noite na costa amaldiçoada</div>
   </div>
   <p>Escolha entre <b class="gold">6 classes</b> e sobreviva na <b>Costa de Wraeclast</b>. As magias disparam sozinhas. Você só se move, desvia e escolhe as cartas ao subir de nível. Na campanha, um chefe chega a cada 2 minutos.</p>
-  <div id="help"><kbd>WASD</kbd> / setas mover &nbsp; <kbd>Q</kbd> Life Flask &nbsp; <kbd>R</kbd> Vaal Storm Call &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> cartas &nbsp; <kbd>P</kbd>/<kbd>Esc</kbd> pausa &nbsp; <kbd>I</kbd> inventário &nbsp; <kbd>T</kbd> árvore de passivas &nbsp; <kbd>Tab</kbd> (segurar) mapa &nbsp; <kbd>M</kbd> som &nbsp; <kbd>G</kbd> efeitos de tela &nbsp; roda do mouse = zoom<br>Controle: analógico move · A confirma · B volta · X frasco · Y Vaal · RB inventário · LB mapa · Start pausa · Select árvore. No celular: joystick na tela.</div>
+  <div id="help"><kbd>WASD</kbd> / setas mover &nbsp; <kbd>Q</kbd> Life Flask &nbsp; <kbd>R</kbd> Vaal Storm Call &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> cartas &nbsp; <kbd>P</kbd>/<kbd>Esc</kbd> pausa &nbsp; <kbd>I</kbd> inventário &nbsp; <kbd>Tab</kbd> (segurar) mapa &nbsp; <kbd>M</kbd> som &nbsp; <kbd>G</kbd> efeitos de tela &nbsp; roda do mouse = zoom<br>Controle: analógico move · A confirma · B volta · X frasco · Y Vaal · RB inventário · LB mapa · Start pausa. No celular: joystick na tela.</div>
   <div class="mbtns"><button class="btn" id="start">Jogar</button><button class="btn alt" id="treeBtn">Árvore de Passivas</button><button class="btn alt" id="ranksBtn">Recordes</button><button class="btn alt" id="achBtn">Conquistas</button><button class="btn alt" id="cfgBtn2">Configurações</button><button class="btn alt tonly" id="fullBtn">Tela cheia</button><button class="btn alt" id="installBtn" style="display:none">Instalar app</button></div>
   <div id="iosHint" style="display:none;font-size:12px;color:#d8c08a;text-align:center;max-width:92vw;line-height:1.5">Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</div>
   <div id="thelp" class="tonly" style="font-size:12px;color:#a89c78;text-align:center;max-width:92vw;line-height:1.5">Arraste o lado esquerdo da tela para andar. Botões à direita: frasco, Vaal, mapa, itens e zoom (ou faça pinça com dois dedos). Toque num item para crafting. Melhor com o celular deitado e em tela cheia.</div>
@@ -1901,7 +1901,9 @@ const TREE=[
   {id:'s4',x:50,y:85,cost:14,req:['s2','s3'],k:'proj',v:1,name:'+1 projétil'},
   {id:'k_rebirth',x:50,y:96,cost:24,req:['s4'],key:1,name:'Segunda Chance',desc:'Uma vez por partida, ao morrer, volta com metade da vida.'}
 ];
-function metaStat(k){let v=0;for(const n of TREE)if(n.k===k&&META.nodes[n.id])v+=n.v;return v}
+const TREE_ON=false;   // árvore de passivas desativada por enquanto: mude para true para religar (os nós já comprados ficam guardados)
+const nodeOn=id=>TREE_ON&&!!META.nodes[id];
+function metaStat(k){if(!TREE_ON)return 0;let v=0;for(const n of TREE)if(n.k===k&&META.nodes[n.id])v+=n.v;return v}
 
 /* ---------- modificadores de mapa ---------- */
 const MAPMODS=[
@@ -1997,7 +1999,7 @@ function tickBuffs(dt){for(let i=BUFFS.length-1;i>=0;i--){BUFFS[i].t-=dt;if(BUFF
 function recalc(){
   const C=CLASSES[RUN.cls],ratio=P.maxHp?P.hp/P.maxHp:1;
   let mh=C.hp+25*pas.life+itv('life')+metaStat('life')+(hasAsc('jugg')?60:0);
-  if(META.nodes.k_power)mh*=.85;if(hasMod('glass'))mh*=.6;
+  if(nodeOn('k_power'))mh*=.85;if(hasMod('glass'))mh*=.6;
   P.maxHp=Math.max(10,Math.round(mh));P.hp=Math.min(P.maxHp,Math.max(1,ratio*P.maxHp));
   P.speed=C.spd*Math.pow(1.07,pas.move)*(1+(itv('move')+metaStat('move'))/100);
   P.regen=hasMod('noregen')?0:.5+pas.regen+itv('regen')+metaStat('regen')+(hasAsc('jugg')?3:0);
@@ -2006,7 +2008,7 @@ function recalc(){
 const lowLife=()=>P.hp<P.maxHp*.5;
 function dmgMul(tag){
   let m=(1+0.3*L('focus'))*(1+G.level*0.05)*(1+(itv('dmg')+(tag?itv(tag):0)+metaStat('dmg'))/100);
-  if(META.nodes.k_power)m*=1.3;
+  if(nodeOn('k_power'))m*=1.3;
   if(tag==='minion')m*=(1+(itv('minion')+metaStat('minion'))/100)*(hasAsc('necro')?1.6:1);
   if(hasAsc('elem')&&(tag==='fire'||tag==='cold'||tag==='light'))m*=1.4;
   if(hasAsc('berserk')&&lowLife())m*=1.5;
@@ -2185,7 +2187,7 @@ function hurtPlayer(dmg,face){
   slashFx(P.pos.x,P.pos.z,0xff5040,face||1,1);addShake(.35);screenFlash('#ff2020',.18);POST.ab=1;
   showNum(P.pos,dmg,false,'#ff6a6a');
   if(itv('fx_frostnova'))frostNovaUnique();
-  if(P.hp<=0&&META.nodes.k_rebirth&&!G.revived){   // Segunda Chance (árvore de passivas)
+  if(P.hp<=0&&nodeOn('k_rebirth')&&!G.revived){   // Segunda Chance (árvore de passivas)
     G.revived=true;P.hp=P.maxHp*.5;P.invuln=2.5;screenFlash('#ffd36a',.6);addShake(.8);ringFx(P.pos,10,0xffd36a,.6);
     milestoneText('Segunda Chance!','#ffd36a','A morte não é o fim');sfx('mile');return false}
   if(P.hp<=0){gameOver();return true}
@@ -2284,7 +2286,7 @@ function killEnemy(e){
   if(e.hpb)scene.remove(e.hpb.g);
   if(e.rar===2){addShake(.45);hitStop(.05);flashFx(e.g.position.x,1,e.g.position.z,0xffc040,4,.3)}
   onKill(e);
-  {const fort=1+(META.nodes.k_fortune?.6:0),x=e.g.position.x,z=e.g.position.z;   // itens
+  {const fort=1+(nodeOn('k_fortune')?.6:0),x=e.g.position.x,z=e.g.position.z;   // itens
     // chefe sempre solta; fora isso, no máximo 1 item a cada ~20 s, e só de monstros mágicos/raros
     if(e.boss)dropItem(rollItem(Math.random()<.4?3:2),x,z);
     if(e.boss)dropOrbs(x,z,10);else if(e.rar===2&&Math.random()<.35)dropOrbs(x,z,1+Math.floor(Math.random()*3));else if(e.rar===1&&Math.random()<.04)dropOrbs(x,z,1);
@@ -3157,7 +3159,7 @@ function onKill(e){
   const m=MILESTONES.find(q=>q[0]===G.combo);
   if(m){milestoneText(m[1],m[2],`${m[0]} abates em sequência · +${fmtN(m[0]*20*scoreMult())} pts`);addScore(m[0]*20);
     sfx('mile');screenFlash(m[2],.16);addShake(.35);burst(P.pos,parseInt(m[2].slice(1),16),34,11,.9,.35,1.5)}
-  let heal=0;if(itv('fx_leech'))heal++;if(META.nodes.k_blood)heal++;if(hasAsc('berserk'))heal+=2;if(hasAsc('slayer'))heal+=3;
+  let heal=0;if(itv('fx_leech'))heal++;if(nodeOn('k_blood'))heal++;if(hasAsc('berserk'))heal+=2;if(hasAsc('slayer'))heal+=3;
   if(heal)P.hp=Math.min(P.maxHp,P.hp+heal);
   if(itv('fx_storm')&&Math.random()<.1)stormStrike();
   if(e.cryMark){e.cryMark=false;cryExplode(e)}
@@ -3249,7 +3251,7 @@ function renderInv(){
       e=>{if(it)openCtx(it,'bag',i,e.clientX,e.clientY)}))}
   const lines=[];for(const k in IT){if(k.startsWith('fx_'))continue;const m=MODS.find(x=>x.k===k);if(m)lines.push(m.t(IT[k]))}
   for(const s of SLOTS){const it=INV.eq[s];if(it&&it.fxt)lines.push(`<span class="c3">${it.fxt}</span>`)}
-  st.innerHTML=(lines.length?lines.join('<br>'):'<i>Nenhum bônus de item ainda. Monstros raros e chefes soltam itens.</i>')+`<br><span style="color:#ffd36a">Orbs: ${META.orbs} (para crafting e para a árvore)</span>`;
+  st.innerHTML=(lines.length?lines.join('<br>'):'<i>Nenhum bônus de item ainda. Monstros raros e chefes soltam itens.</i>')+`<br><span style="color:#ffd36a">Orbs: ${META.orbs} (para crafting de itens)</span>`;
 }
 function toggleInv(){const on=!$('inv').classList.contains('on');$('inv').classList.toggle('on',on);hideTip();if(on)renderInv()}
 
@@ -3611,7 +3613,7 @@ function padTick(dt){
     GP.mx=mag>.22?ax:0;GP.mz=mag>.22?ay:0;GP.map=b(4);
     if(dn(2))useFlask();if(dn(3))useUlt();if(dn(9))togglePause();
     if(dn(5)&&G.state==='play')toggleInv();
-    if(dn(8)&&G.state==='play'){togglePause();openTree('pause')}
+    if(TREE_ON&&dn(8)&&G.state==='play'){togglePause();openTree('pause')}
   }
   GP.prev=gp.buttons.map(x=>x.pressed);
 }
@@ -3921,18 +3923,19 @@ function renderTree(){
     area.appendChild(d);
   }
 }
-function updOrbsMenu(){$('orbsMenu').innerHTML=`<img src="${iconURL('orb')}" style="width:18px;vertical-align:middle;image-rendering:pixelated"> ${META.orbs} Orbs para a Árvore de Passivas`}
+function updOrbsMenu(){$('orbsMenu').innerHTML=`<img src="${iconURL('orb')}" style="width:18px;vertical-align:middle;image-rendering:pixelated"> ${META.orbs} Orbs para crafting de itens`}
 $('start').onclick=()=>{auInit();NR.mods=NR.mode==='map'?NR.mods:[];renderNewRun();showOverlay('newrun')};
 $('nrBack').onclick=()=>{showOverlay('menu');updOrbsMenu()};
 $('nrGo').onclick=startRun;
 /* a árvore abre pelo menu inicial ou, durante a partida, pela pausa (Esc) ou pela tecla T */
 let TREEFROM='menu';
-function openTree(from){TREEFROM=from;$('pause').classList.remove('on');showOverlay('tree');renderTree();
+function openTree(from){if(!TREE_ON)return;TREEFROM=from;$('pause').classList.remove('on');showOverlay('tree');renderTree();
   $('treeTip').innerHTML=from==='pause'?'Durante a partida, os nós comprados valem na hora. Orbs ganhos nesta partida entram ao final dela.':''}
 function closeTree(){
   if(TREEFROM==='pause'){$('tree').classList.remove('on');$('pause').classList.add('on')}
   else{showOverlay('menu');updOrbsMenu()}
 }
+if(!TREE_ON){$('treeBtn').style.display='none';$('treeBtn2').style.display='none'}   // sem árvore por enquanto
 $('treeBtn').onclick=()=>openTree('menu');
 $('treeBtn2').onclick=()=>openTree('pause');
 $('quitRun').onclick=()=>{$('pause').classList.remove('on');if(AU.ctx)AU.ctx.resume();G.state='play';gameOver()};   // encerra e recebe os Orbs do fim
@@ -3954,7 +3957,7 @@ addEventListener('keydown',e=>{
   if(G.state==='levelup'){if(k==='1'||k==='2'||k==='3')pickCard(+k-1);return}
   if(k==='i'&&G.state==='play'){toggleInv();return}
   if($('tree').classList.contains('on')){if(k==='escape'||k==='t')closeTree();return}
-  if(k==='t'&&G.state==='play'){togglePause();openTree('pause');return}
+  if(TREE_ON&&k==='t'&&G.state==='play'){togglePause();openTree('pause');return}
   if(k==='q')useFlask();
   if(k==='r')useUlt();
   if(CFGUI.open){if(k==='escape')closeCfg();return}

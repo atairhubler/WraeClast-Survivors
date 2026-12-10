@@ -2,7 +2,7 @@
 
 Um jogo no estilo *Vampire Survivors* ambientado em Wraeclast (Path of Exile). Escolha entre 6 classes (Witch, Marauder, Ranger, Duelist, Templar e Shadow) e sobreviva a hordas de monstros, cinco chefes com duas fases e ciclos infinitos.
 
-Destaques: ascendências no nível 20, gemas de suporte ligadas a cada skill, evoluções Vaal, itens com crafting por Orbs, Atlas de mapas, eventos (santuários, Brechas, caravanas), árvore de passivas permanente, conquistas com títulos, placar top 10, e suporte a controle e celular.
+Destaques: ascendências no nível 20, gemas de suporte ligadas a cada skill, evoluções Vaal, itens com crafting por Orbs, Atlas de mapas, eventos (santuários, Brechas, caravanas), conquistas com títulos, placar top 10, e suporte a controle e celular.
 
 Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeitos, música e sons. A única dependência é o three.js, carregado pela internet.
 
@@ -16,13 +16,12 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 | R | Vaal Storm Call |
 | I | inventário (não pausa) |
 | Tab (segurar) | mapa |
-| Esc / P | pausa, árvore de passivas e configurações |
-| T | árvore de passivas |
+| Esc / P | pausa e configurações |
 | M | som |
 | G | efeitos de tela |
 | Botão direito num item | crafting com Orbs e desmanchar |
 
-**Controle:** analógico move, A confirma, B volta, X frasco, Y Vaal, RB inventário, LB (segurar) mapa, Start pausa, Select árvore.
+**Controle:** analógico move, A confirma, B volta, X frasco, Y Vaal, RB inventário, LB (segurar) mapa, Start pausa,.
 **Celular:** joystick na metade esquerda da tela e botões nos cantos; toque num item abre o crafting.
 
 ## Publicar no GitHub Pages
