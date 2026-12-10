@@ -5,6 +5,10 @@
 <title>Wraeclast Survivors</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Wraeclast">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -409,7 +413,8 @@ kbd{background:#2a2316;border:1px solid #5a4a22;border-radius:4px;padding:1px 6p
   </div>
   <p>Escolha entre <b class="gold">6 classes</b> e sobreviva na <b>Costa de Wraeclast</b>. As magias disparam sozinhas. Você só se move, desvia e escolhe as cartas ao subir de nível. A cada 5 minutos chega um chefe.</p>
   <div id="help"><kbd>WASD</kbd> / setas mover &nbsp; <kbd>Q</kbd> Life Flask &nbsp; <kbd>R</kbd> Vaal Storm Call &nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> cartas &nbsp; <kbd>P</kbd>/<kbd>Esc</kbd> pausa &nbsp; <kbd>I</kbd> inventário &nbsp; <kbd>T</kbd> árvore de passivas &nbsp; <kbd>Tab</kbd> (segurar) mapa &nbsp; <kbd>M</kbd> som &nbsp; <kbd>G</kbd> efeitos de tela &nbsp; roda do mouse = zoom<br>Controle: analógico move · A confirma · B volta · X frasco · Y Vaal · RB inventário · LB mapa · Start pausa · Select árvore. No celular: joystick na tela.</div>
-  <div class="mbtns"><button class="btn" id="start">Jogar</button><button class="btn alt" id="treeBtn">Árvore de Passivas</button><button class="btn alt" id="ranksBtn">Recordes</button><button class="btn alt" id="achBtn">Conquistas</button><button class="btn alt" id="cfgBtn2">Configurações</button><button class="btn alt tonly" id="fullBtn">Tela cheia</button></div>
+  <div class="mbtns"><button class="btn" id="start">Jogar</button><button class="btn alt" id="treeBtn">Árvore de Passivas</button><button class="btn alt" id="ranksBtn">Recordes</button><button class="btn alt" id="achBtn">Conquistas</button><button class="btn alt" id="cfgBtn2">Configurações</button><button class="btn alt tonly" id="fullBtn">Tela cheia</button><button class="btn alt" id="installBtn" style="display:none">Instalar app</button></div>
+  <div id="iosHint" style="display:none;font-size:12px;color:#d8c08a;text-align:center;max-width:92vw;line-height:1.5">Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</div>
   <div id="thelp" class="tonly" style="font-size:12px;color:#a89c78;text-align:center;max-width:92vw;line-height:1.5">Arraste o lado esquerdo da tela para andar. Botões à direita: frasco, Vaal, mapa, itens e zoom (ou faça pinça com dois dedos). Toque num item para crafting. Melhor com o celular deitado e em tela cheia.</div>
   <div id="orbsMenu"></div>
 </div>
@@ -4003,6 +4008,16 @@ $('restart').onclick=()=>{$('over').classList.remove('on');reset();G.state='play
 document.addEventListener('contextmenu',e=>{if(G&&G.state==='play')e.preventDefault()});
 
 reset();updOrbsMenu();setupTouch();
+
+/* ---------- PWA: instalar como app ---------- */
+let DEFERRED=null;
+const standalone=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e;if(!standalone)$('installBtn').style.display=''});
+addEventListener('appinstalled',()=>{DEFERRED=null;$('installBtn').style.display='none';toast('App instalado! Procure o ícone na tela inicial.')});
+$('installBtn').onclick=async()=>{if(!DEFERRED)return;DEFERRED.prompt();await DEFERRED.userChoice;DEFERRED=null;$('installBtn').style.display='none'};
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('iosHint').style.display='block';
+if(standalone)document.body.classList.add('standalone');
 let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);

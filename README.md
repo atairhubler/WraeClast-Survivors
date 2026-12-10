@@ -47,3 +47,20 @@ O GitHub Pages só hospeda arquivos: ele não consegue gravar recordes enviados 
 A chave *anon* é pública por natureza e pode ficar no código. As regras do `supabase.sql` só permitem ler e inserir recordes, nunca apagar ou editar.
 
 Como a pontuação é calculada no navegador, alguém com conhecimento técnico consegue enviar um recorde falso. Para um jogo casual entre amigos isso costuma bastar.
+
+## Instalar como app (celular e PC)
+
+O jogo é um PWA: depois de publicado no GitHub Pages (HTTPS), ele pode ser instalado.
+
+- **Android (Chrome):** abra o site e toque em **Instalar app** no menu do jogo (ou ⋮ → *Instalar app*). Ele abre em tela cheia, deitado, com ícone próprio.
+- **iPhone (Safari):** toque em **Compartilhar** → **Adicionar à Tela de Início**.
+- **PC (Chrome/Edge):** ícone de instalação na barra de endereço.
+
+O jogo continua precisando de internet: o service worker (`sw.js`) não guarda nada em cache, então sempre carrega a versão mais nova.
+
+## Celular
+
+- Arraste a metade esquerda da tela para andar (joystick flutuante).
+- Botões à direita: frasco, Vaal, mapa (toque abre e fecha), itens e zoom **+ / −**. Dois dedos fazem pinça para o zoom.
+- Botão **Tela cheia** no menu. Melhor jogar deitado.
+- Para testar a interface de toque no PC, abra o jogo com `?touch=1` no fim do endereço.
