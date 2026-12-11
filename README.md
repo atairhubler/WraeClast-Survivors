@@ -2,7 +2,7 @@
 
 Um jogo no estilo *Vampire Survivors* ambientado em Wraeclast (Path of Exile). Escolha entre 6 classes (Witch, Marauder, Ranger, Duelist, Templar e Shadow) e sobreviva a hordas de monstros, cinco chefes com duas fases e ciclos infinitos.
 
-Destaques: ascendências no nível 20, gemas de suporte ligadas a cada skill, evoluções Vaal, itens com crafting por Orbs, Atlas de mapas, eventos (santuários, Brechas, caravanas), conquistas com títulos, placar top 10, e suporte a controle e celular.
+Destaques: personagem permanente por classe, cidade com NPCs (armeiro, orbs, bancada de crafting, baú, missões e Cartógrafo do Atlas), 15 áreas em 5 atos, checkpoints, chefes com ataques telegrafados no chão (estilo FFXIV), super horda após o chefe, itens com 10 espaços e crafting por orbs, ascendências no nível 20 e gemas ligadas (até o nível 20).
 
 Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeitos, música e sons. A única dependência é o three.js, carregado pela internet.
 
@@ -13,7 +13,7 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 | WASD / setas | mover (as magias disparam sozinhas) |
 | 1, 2, 3 | escolher carta no level up |
 | Q | Life Flask |
-| R | Vaal Storm Call |
+| E | Interagir (NPCs, portas, portais, checkpoints) |
 | I | inventário (não pausa) |
 | Tab (segurar) | mapa |
 | Esc / P | pausa e configurações |
@@ -21,7 +21,7 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 | G | efeitos de tela |
 | Botão direito num item | crafting com Orbs e desmanchar |
 
-**Controle:** analógico move, A confirma, B volta, X frasco, Y Vaal, RB inventário, LB (segurar) mapa, Start pausa,.
+**Controle:** analógico move, A confirma e interage, B volta, X frasco, A interagir, RB inventário, LB (segurar) mapa, Start pausa,.
 **Celular:** joystick na metade esquerda da tela e botões nos cantos; toque num item abre o crafting.
 
 ## Publicar no GitHub Pages
@@ -60,6 +60,16 @@ O jogo continua precisando de internet: o service worker (`sw.js`) não guarda n
 ## Celular
 
 - Arraste a metade esquerda da tela para andar (joystick flutuante).
-- Botões à direita: frasco, Vaal, mapa (toque abre e fecha), itens e zoom **+ / −**. Dois dedos fazem pinça para o zoom.
+- Botões à direita: frasco, interagir, mapa (toque abre e fecha), itens e zoom **+ / −**. Dois dedos fazem pinça para o zoom.
 - Botão **Tela cheia** no menu. Melhor jogar deitado.
 - Para testar a interface de toque no PC, abra o jogo com `?touch=1` no fim do endereço.
+
+## Como funciona o jogo agora
+
+1. **Praia → cidade:** o personagem novo chega à praia e anda até o portão. A cidade é zona segura.
+2. **Porta de saída:** leva à área mais avançada que você liberou (ou a áreas com checkpoint ativado).
+3. **Na área:** ondas infinitas que ficam mais fortes com o tempo, enquanto a XP por monstro não muda. O **guardião chega aos 2:00**; ao derrotá-lo abre-se um **portal** e começa a **super horda** (opcional).
+4. **Sair:** pelo **portal** (mantém o progresso; a área reseta) ou por **Esc → Voltar à cidade** (perde o progresso da área). Morrer também perde o progresso, e tira 10% da XP do nível se o guardião ainda estava vivo.
+5. **Cartógrafo:** aparece na cidade depois de derrotar Kitava e abre o Atlas.
+6. **Salvamento:** fica no navegador. Use **Exportar save / Importar save** no menu para levar para outro aparelho ou guardar uma cópia.
+7. A **árvore de passivas** está desativada (`TREE_ON=false` no código).
