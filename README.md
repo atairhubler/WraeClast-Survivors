@@ -2,7 +2,7 @@
 
 Um jogo no estilo *Vampire Survivors* ambientado em Wraeclast (Path of Exile). Escolha entre 6 classes (Witch, Marauder, Ranger, Duelist, Templar e Shadow) e sobreviva a hordas de monstros, cinco chefes com duas fases e ciclos infinitos.
 
-Destaques: personagem permanente por classe, cidade com NPCs (armeiro, orbs, bancada de crafting, baú, missões e Cartógrafo do Atlas), 15 áreas em 5 atos, checkpoints, chefes com ataques telegrafados no chão (estilo FFXIV), super horda após o chefe, itens com 10 espaços e crafting por orbs, ascendências no nível 20 e gemas ligadas (até o nível 20).
+Destaques: gráficos em voxel 3D (toda a pixel art virou modelos de blocos), câmera orbital estilo FFXIV/WoW, personagem permanente por classe, cidade com NPCs (armeiro, orbs, bancada de crafting, baú, missões e Cartógrafo do Atlas), 15 áreas em 5 atos, checkpoints, chefes com ataques telegrafados no chão (estilo FFXIV), super horda após o chefe, itens com 10 espaços e crafting por orbs, ascendências no nível 20 e gemas ligadas (até o nível 20).
 
 Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeitos, música e sons. A única dependência é o three.js, carregado pela internet.
 
@@ -10,7 +10,9 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 
 | Tecla | Ação |
 |---|---|
-| WASD / setas | mover (as magias disparam sozinhas) |
+| WASD / setas | mover, relativo à câmera (as magias disparam sozinhas) |
+| Arrastar o mouse | girar a câmera (estilo FFXIV / WoW) · duplo clique: câmera atrás do personagem · Z / C também giram |
+| Roda do mouse | zoom (de bem perto até visão do alto) |
 | 1, 2, 3 | escolher carta no level up |
 | Q | Life Flask |
 | E | Interagir (NPCs, portas, portais, checkpoints) |
@@ -21,7 +23,7 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 | G | efeitos de tela |
 | Botão direito num item | crafting com Orbs e desmanchar |
 
-**Controle:** analógico move, A confirma e interage, B volta, X frasco, A interagir, RB inventário, LB (segurar) mapa, Start pausa,.
+**Controle:** analógico esquerdo move, analógico direito gira a câmera, A confirma e interage, B volta, X frasco, A interagir, RB inventário, LB (segurar) mapa, Start pausa,.
 **Celular:** joystick na metade esquerda da tela e botões nos cantos; toque num item abre o crafting.
 
 ## Publicar no GitHub Pages
@@ -59,7 +61,7 @@ O jogo continua precisando de internet: o service worker (`sw.js`) não guarda n
 
 ## Celular
 
-- Arraste a metade esquerda da tela para andar (joystick flutuante).
+- Arraste a metade esquerda da tela para andar (joystick flutuante) e a metade direita para girar a câmera.
 - Botões à direita: frasco, interagir, mapa (toque abre e fecha), itens e zoom **+ / −**. Dois dedos fazem pinça para o zoom.
 - Botão **Tela cheia** no menu. Melhor jogar deitado.
 - Para testar a interface de toque no PC, abra o jogo com `?touch=1` no fim do endereço.
