@@ -125,18 +125,18 @@ function enterZone(z){
   P.pos.set(0,0,0);P.invuln=1;P.hp=P.maxHp;
   $('boss').style.display='none';$('boss').classList.remove('p2');AU.boss=false;
   applyBiome(z.biome);
-  G.snap=(z.type==='area'||z.type==='atlas')?takeSnap():null;
+  G.snap=(z.type==='area'||z.type==='atlas'||z.type==='beach')?takeSnap():null;   // a praia também: morrer lá recomeça do mesmo ponto
   if(z.type==='town')buildTown();else if(z.type==='beach')buildBeach();else buildArea();
   terrainStart(z);                                                       // rochas e muros da área (nada na cidade e na praia)
   G.state='play';playerG.visible=true;
   if(z.type==='town'||z.type==='beach'){if(z.type==='town')saveChar()}
   buildBottom();updateHud(true);renderInv();
-  milestoneText(z.name,'#ffd36a',z.type==='area'||z.type==='atlas'?`Nível de monstro ${z.level} · o guardião chega aos 2:00`:z.type==='town'?'Zona segura':'Siga para o portão da cidade');
+  milestoneText(z.name,'#ffd36a',z.type==='area'||z.type==='atlas'?`Nível de monstro ${z.level} · o guardião chega aos 2:00`:z.type==='town'?'Zona segura':'Sobreviva e derrote o chefe (aos 2:00) para abrir o portal da cidade');
 }
 function buildBeach(){
   P.pos.set(-15,0,0);   // praia de chegada: 50 unidades até o portão (era 100)
   addZObj('gate_beach',35,0,{r:7,kind:'gate',anim:'flicker',name:'Portão da Cidade',light:12,glow:0xff8a2a,gs:6,
-    act:()=>{CH.prog.intro=true;enterZone(TOWN_ZONE)},label:'Entrar na cidade'});
+    act:()=>toast('O portão está trancado. Derrote o chefe da praia (aos 2:00) para abrir o portal da cidade.'),label:'Portão trancado'});
 }
 function buildTown(){
   G.visit=(G.visit||0)+1;TP.stock=null;TOWNFX.length=0;
@@ -208,6 +208,7 @@ function openPortalAt(x,z){
 function leaveByPortal(){
   if(G.state!=='play')return;
   const z=G.zone;
+  if(z.type==='beach'){CH.prog.intro=true;saveChar();enterZone(TOWN_ZONE);toast('Você chegou à cidade! Agora o Esc também leva de volta para cá.');return}   // primeira vez na cidade: só pelo portal do chefe
   if(z.type==='atlas'){const m=MAPS.find(q=>q.id===z.id);if(m&&!META.atlas[m.id]){META.atlas[m.id]=true;const done=MAPS.filter(q=>META.atlas[q.id]).length;if(done>=5)unlock('maps5');if(done>=MAPS.length)unlock('mapsall')}}
   saveChar();showResult('portal');
 }
@@ -236,6 +237,8 @@ function zoneTick(dt){
     G.areaT+=dt;
     const cap=aliveCap();G.spawnAcc+=dt*spawnRate();   // mesma quantidade das áreas (spawnRate e aliveCap, em meta.js)
     while(G.spawnAcc>=1){G.spawnAcc-=1;if(enemies.length<cap)spawnEnemy(Math.random()<.6?'crab':'zombie',false,{noRare:true})}
+    if(!G.bossSpawned&&G.areaT>=120)spawnAreaBoss();   // o chefe da praia chega aos 2:00
+    if(G.surge)G.surgeT+=dt;
     return;
   }
   // área ou mapa do Atlas
@@ -248,7 +251,8 @@ function zoneTick(dt){
 }
 function spawnAreaBoss(){
   G.bossSpawned=true;const z=G.zone;let e,nm,label;
-  if(z.type==='atlas'){e=spawnEnemy('drowned',true,{act:z.boss});nm=BOSSES[z.boss];label='Chefe do Mapa'}
+  if(z.type==='beach'){e=spawnEnemy('drowned',true,{act:0,hpMul:.45});nm=BOSSES[0];label='Chefe da Praia'}   // Hillock, com vida de guardião (o personagem ainda é fraco)
+  else if(z.type==='atlas'){e=spawnEnemy('drowned',true,{act:z.boss});nm=BOSSES[z.boss];label='Chefe do Mapa'}
   else if(z.final){const bi=ACTBOSS[z.act];e=spawnEnemy('drowned',true,{act:bi});nm=BOSSES[bi];label='Chefe do Ato '+ROMANN[z.act]}
   else{const t=pickType();e=spawnEnemy(t,true,{guard:true,type:t});nm='Guardião: '+ETN[t];label='Guardião da Área'}
   G.bossEnt=e;$('boss').style.display='block';$('boss').firstChild.textContent=nm;

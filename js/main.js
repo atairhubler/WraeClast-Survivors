@@ -338,10 +338,10 @@ function showResult(how){
     <div class="stgrid"><span>Área</span><b>${z.name}</b><span>Classe</span><b>${CLASSES[RUN.cls].name}</b><span>Tempo</span><b>${fmt(G.areaT)}</b><span>Nível</span><b>${G.level}</b>
       <span>Abates</span><b>${fmtN(G.kills)}</b><span>Maior combo</span><b>x${G.maxCombo}</b><span>Chefes</span><b>${G.bossesKilled}</b><span>Ouro ganho</span><b>+${fmtN(G.orbs+(win?gold:0))}</b></div>
     <div><div style="color:#c9a24a;font-size:12px;letter-spacing:2px;margin-bottom:4px">DANO POR SKILL</div>${dmgRows||'<i>—</i>'}
-    <p style="font-size:12px;color:#a89c78;margin-top:8px">${win?'Seu progresso nesta área foi salvo.':'Você perdeu o progresso desta área e voltou à cidade.'}</p></div>`;
+    <p style="font-size:12px;color:#a89c78;margin-top:8px">${win?'Seu progresso nesta área foi salvo.':(z.type==='beach'&&!G.hadBoss)?'Você perdeu o progresso da praia e recomeça de lá.':z.type==='beach'?'Você derrotou o chefe da praia: seu progresso foi salvo e você segue para a cidade.':'Você perdeu o progresso desta área e voltou à cidade.'}</p></div>`;
   lastEntry={score,cls:RUN.cls,mode:RUN.mode==='atlas'?'atlas':'area',time:Math.round(G.areaT),kills:G.kills,title:META.title||'',how};
   $('ovName').classList.remove('on');$('ovRanks').innerHTML='<p style="text-align:center;color:#8f8460">Carregando recordes...</p>';
-  $('restart').textContent='Voltar à cidade';$('toMenu').textContent='Menu principal';
+  $('restart').textContent=(z.type==='beach'&&!win&&!G.hadBoss)?'Recomeçar a praia':'Voltar à cidade';$('toMenu').textContent='Menu principal';
   $('over').classList.add('on');
   lbLoad().then(list=>{
     const qual=score>0&&(list.length<10||score>list[list.length-1].score);
@@ -351,8 +351,9 @@ function showResult(how){
   if(!win){   // morte: volta ao estado de antes (ou do chefe derrotado) e perde 10% da XP do nível
     const s=G.snapDeath||G.snap;G.snap=null;G.snapDeath=null;
     if(s){restoreSnap(s);if(!G.hadBoss&&CH){const need=xpNeed(G.level);G.xp=Math.max(0,G.xp-need*.1)}saveChar()}
+    if(z.type==='beach'&&G.hadBoss&&CH){CH.prog.intro=true;saveChar()}   // já tinha derrotado o chefe da praia: a cidade está liberada
   }
-  G.afterResult=()=>{enterZone(TOWN_ZONE)};
+  G.afterResult=(z.type==='beach'&&!(CH&&CH.prog.intro))?()=>enterZone(BEACH_ZONE):()=>enterZone(TOWN_ZONE);   // morreu na praia antes do chefe: recomeça a praia
 }
 function gameOver(){showResult('death')}
 async function submitName(){

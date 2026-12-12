@@ -215,6 +215,16 @@ function cryExplode(e){
   const dmg=25*lvlMul('cry')*dmgMul('fire');
   for(const o of enemies){if(o.dead||o===e)continue;const dx=o.g.position.x-p.x,dz=o.g.position.z-p.z;if(dx*dx+dz*dz<(r+o.r)*(r+o.r))hitEnemy(o,dmg,{fire:true,src:'cry'})}
 }
+/* totens e estandartes acompanham o personagem: se você se afasta demais, eles são reinvocados onde você está
+   (com o tempo de duração renovado). */
+const FAR={totem:14,banner:13};
+function followPlayer(o,leash,life){
+  if(G.leap||Math.hypot(P.pos.x-o.x,P.pos.z-o.z)<=leash)return false;
+  burst({x:o.x,z:o.z},0x8a6a4a,10,3,.5,.22,1);                          // fumaça onde estava
+  let x=P.pos.x+rnd(-1.5,1.5),z=P.pos.z+rnd(-1.5,1.5);if(TERR.on)({x,z}=terrFree(x,z));
+  o.x=x;o.z=z;o.g.position.set(x,0,z);o.t=Math.max(o.t,life);
+  burst({x,z},0xffb040,14,4,.6,.25,1);sfx('summon');return true;
+}
 function castTotem(s){
   s.cd=5/castMul();
   const max=(s.evo?2:1)+Math.floor(L('minion')/2)+(hasAsc('hiero')?1:0);
@@ -228,6 +238,7 @@ function updateTotems(dt){
   CURK='totem';
   const am=areaMul(),dmg=18*lvlMul('totem')*dmgMul('minion')*(1+.3*L('minion'))*(isEvo('totem')?1.5:1);
   for(let i=totems.length-1;i>=0;i--){const o=totems[i];o.t-=dt;o.cd-=dt;
+    if(followPlayer(o,FAR.totem,12))o.cd=Math.max(o.cd,.3);
     setSpr(o.sp,Math.floor(G.t*4)%2,0);
     if(o.kind==='flame'){   // Holy Flame Totem: dispara chamas
       if(o.cd<=0){CURK='htotem';const t=nearest({x:o.x,z:o.z},14);
@@ -363,6 +374,7 @@ function castBanner(s){
 function updateBanners(dt){
   CURK='banner';
   for(let i=banners.length-1;i>=0;i--){const b=banners[i];b.t-=dt;b.tick-=dt;setSpr(b.sp,Math.floor(G.t*3)%2,0);
+    if(followPlayer(b,Math.max(FAR.banner,b.r*1.7),8)){b.ring.position.set(b.x,.08,b.z);b.tick=0}
     b.ring.material.opacity=.18+.08*Math.sin(G.t*4);
     if(Math.hypot(P.pos.x-b.x,P.pos.z-b.z)<b.r)addBuff('banner','War Banner',.3,{dmg:b.evo?.6:.3},'#ffb040');
     for(const e of enemies){if(e.dead)continue;const dx=e.g.position.x-b.x,dz=e.g.position.z-b.z;if(dx*dx+dz*dz<b.r*b.r){e.chill=Math.max(e.chill,.4);

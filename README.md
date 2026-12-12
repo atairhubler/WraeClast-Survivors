@@ -27,6 +27,10 @@ Tudo é gerado por código: arte em pixel art, efeitos, música, sons e o terren
 **Controle:** analógico esquerdo move, analógico direito gira a câmera, A confirma e interage, B volta, X frasco, A interagir, RB inventário, LB (segurar) mapa, Start pausa,.
 **Celular:** joystick na metade esquerda da tela e botões nos cantos; toque num item abre o crafting.
 
+## Primeira fase (praia de chegada)
+
+Um personagem novo começa na praia, com o relógio e a mesma quantidade de monstros das áreas. Aos 2:00 chega o chefe da praia (Hillock) e, quando ele cai, abre-se um portal: é a única forma de ir para a cidade pela primeira vez (o portão da praia fica trancado, e o Esc leva ao menu principal). Morrer antes do chefe recomeça a praia; morrer depois dele, na super horda, já leva à cidade. Depois disso, o Esc volta à cidade a partir de qualquer área.
+
 ## Publicar no GitHub Pages
 
 1. Crie um repositório no GitHub e envie esta pasta inteira (`index.html`, as pastas `js/` e `css/`, os ícones, `manifest.webmanifest`, `sw.js`, `README.md` e `supabase.sql`).

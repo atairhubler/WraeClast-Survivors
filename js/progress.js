@@ -245,7 +245,7 @@ function updateHud(force){
   drawOrb($('orbL'),fr,'#e8483c','#4a0606',String(Math.ceil(Math.max(0,P.hp))),'/ '+P.maxHp,tt,fr<.3?(.3-fr)/.3*(.5+.5*Math.sin(tt*8)):0);
   drawOrb($('orbR'),G.xp/need,'#5dd0ff','#08245a','Nv '+G.level,Math.floor(G.xp/need*100)+'% XP',tt*.8,0);
   if(force||tt-miniT>.1){miniT=tt;drawMini()}
-  $('time').textContent=inArea()?fmt(G.areaT):'';
+  $('time').textContent=(inArea()||(G.zone&&G.zone.type==='beach'))?fmt(G.areaT):'';
   $('kills').firstChild.textContent=fmtN(G.kills);
   $('score').textContent=(inArea()?fmtN(G.score)+' pts  ·  ':'')+fmtN(META.orbs)+' ouro';
   const cb=$('combo');cb.classList.toggle('on',G.combo>=3);

@@ -236,7 +236,7 @@ function spawnEnemy(type,boss,o){
   let hp=T.hp*sc*RM.hp,dmgM=(1+.09*(L-1))*(1+(pressure()-1)*.35);
   if(boss){
     const base=guard?3000:5600;
-    hp=base*MS(L)*(guard?1:1.25)*(hasMod('boss')?2:1)*(1+(pressure()-1)*.3);
+    hp=base*MS(L)*(guard?1:1.25)*(hasMod('boss')?2:1)*(1+(pressure()-1)*.3)*(o.hpMul||1);
     dmgM=(1+.075*(L-1));
   }
   const xpv=boss?(guard?25:60)*(1+.16*(L-1)):T.xp*RM.xp*(1+.16*(L-1))*1.5;
