@@ -4,7 +4,7 @@ Um jogo no estilo *Vampire Survivors* ambientado em Wraeclast (Path of Exile). E
 
 Destaques: gráficos em voxel 3D (toda a pixel art virou modelos de blocos), câmera orbital estilo FFXIV/WoW, personagem permanente por classe, cidade com NPCs (armeiro, orbs, bancada de crafting, baú, missões e Cartógrafo do Atlas), 15 áreas em 5 atos, checkpoints, chefes com ataques telegrafados no chão (estilo FFXIV), super horda após o chefe, itens com 10 espaços e crafting por orbs, ascendências no nível 20 e gemas ligadas (até o nível 20).
 
-Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeitos, música e sons. A única dependência é o three.js, carregado pela internet.
+Tudo é gerado por código: arte em pixel art, efeitos, música, sons e o terreno das áreas (rochas, ruínas e muros em voxels, que bloqueiam a passagem e que a horda contorna). As únicas dependências são o three.js e o FastNoiseLite, carregados pela internet.
 
 ## Como jogar
 
@@ -21,6 +21,7 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 | Esc / P | pausa e configurações |
 | M | som |
 | G | efeitos de tela |
+| F3 | painel de desempenho (FPS, tempo de lógica e de desenho, monstros, draw calls) |
 | Botão direito num item | crafting com Orbs e desmanchar |
 
 **Controle:** analógico esquerdo move, analógico direito gira a câmera, A confirma e interage, B volta, X frasco, A interagir, RB inventário, LB (segurar) mapa, Start pausa,.
@@ -28,9 +29,47 @@ Tudo é gerado por código, em um único `index.html`: arte em pixel art, efeito
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório no GitHub e envie esta pasta (`index.html`, `README.md`, `supabase.sql`).
+1. Crie um repositório no GitHub e envie esta pasta inteira (`index.html`, as pastas `js/` e `css/`, os ícones, `manifest.webmanifest`, `sw.js`, `README.md` e `supabase.sql`).
 2. No repositório, abra **Settings → Pages**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`.
 3. Em um ou dois minutos o jogo fica disponível em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
+
+## Estrutura do código
+
+O `index.html` tem só a página (HTML) e um pequeno carregador. O estilo fica em `css/style.css` e o jogo em `js/`, em arquivos carregados nesta ordem (todos compartilham o mesmo escopo global, como se fossem um arquivo só):
+
+| Arquivo | Conteúdo |
+|---|---|
+| `core.js` | utilidades, renderizador, câmera e luzes |
+| `art.js` | desenho de pixel art e conversão de sprites em voxels |
+| `sprites.js` | personagens, monstros e chefes |
+| `scenery.js` | chão, decoração e vento |
+| `audio.js` | sons e música procedurais, configurações salvas |
+| `world.js` | biomas, pós-processamento e clima |
+| `hud.js` | ícones, orbes, minimapa e mapa grande |
+| `data.js` | classes, skills, itens, ascendências |
+| `entities.js` | personagem permanente, partículas, monstros |
+| `fx.js` | efeitos, marcas no chão, corpos |
+| `skills.js` | as skills das 6 classes |
+| `progress.js` | XP, cartas, pontuação, drops, inventário, HUD |
+| `meta.js` | placar, eventos, conquistas, Atlas, controle e toque |
+| `zones.js` | cidade, áreas, chefes e ataques telegrafados |
+| `terrain.js` | terreno em voxels, colisão e flow field |
+| `main.js` | laço principal, painéis da cidade, câmera, teclado |
+| `perf.js` | painel F3 e teste de desempenho |
+
+Como os arquivos rodam em sequência, um arquivo não pode usar *durante o carregamento* algo que só é criado num arquivo seguinte (dentro de funções chamadas depois, pode).
+
+## Terreno das áreas
+
+A praia de chegada, cada área e cada mapa do Atlas é uma arena com cerca de 120 unidades de diâmetro (`ARENA_R` em `js/terrain.js`), fechada por paredões de rocha, com rochas, ruínas e muros gerados com FastNoiseLite a partir de uma semente fixa: o mapa é o mesmo sempre que você volta. A cidade usa o mesmo sistema para a muralha, as casas dos NPCs (com interior e telhado que some quando você entra) e o bairro de fora; as casas ficam na lista `HOUSES` do mesmo arquivo.
+
+- **Greedy meshing:** o mundo é dividido em chunks de 32×32 blocos, carregados em volta do personagem. Cada chunk vira uma única malha em que faces vizinhas iguais são fundidas.
+- **Colisão:** você e os monstros não atravessam os blocos. Espíritos voam por cima. Pedras e muros com 2 blocos ou mais de altura bloqueiam os tiros dos monstros (servem de cobertura). As suas skills passam por cima.
+- **Flow field:** algumas vezes por segundo o jogo calcula a distância de cada célula, num raio de 56 unidades, até o personagem. Monstros sem linha de visão seguem esse mapa e contornam os obstáculos. O custo não cresce com o tamanho da horda.
+
+## Testar o desempenho
+
+Abra o jogo com `?bench` no fim do endereço (ou digite `bench()` no console). O teste entra numa área do Ato V, enche a tela com a horda máxima (600 monstros), deixa o personagem invulnerável, anda em círculos e mede 10 segundos. O resultado aparece no painel F3 e no console. Com `?perf` o painel já abre ligado.
 
 ## Placar global (opcional, gratuito)
 
@@ -39,11 +78,11 @@ O GitHub Pages só hospeda arquivos: ele não consegue gravar recordes enviados 
 1. Crie uma conta e um projeto em [supabase.com](https://supabase.com).
 2. Abra **SQL Editor**, cole o conteúdo de `supabase.sql` e clique em **Run**. Isso cria a tabela, as permissões e a regra que mantém só os 10 melhores.
 3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
-4. No `index.html`, procure `const LB={url:'',key:''};` e preencha:
+4. No arquivo `js/meta.js`, procure `const LB={url:'',key:''};` e preencha:
    ```js
    const LB={url:'https://xxxx.supabase.co',key:'SUA-CHAVE-ANON'};
    ```
-5. Envie o `index.html` atualizado para o GitHub.
+5. Envie o `js/meta.js` atualizado para o GitHub.
 
 A chave *anon* é pública por natureza e pode ficar no código. As regras do `supabase.sql` só permitem ler e inserir recordes, nunca apagar ou editar.
 
